@@ -1,0 +1,1156 @@
+{
+  "title": "FreeIPA Account Exporter — мониторинг УЗ",
+  "uid": "freeipa-accounts-ru",
+  "description": "Мониторинг FreeIPA: компактные таблицы, подробные причины статусов, автоматическая ширина столбцов.",
+  "schemaVersion": 39,
+  "version": 6,
+  "editable": true,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "tags": [
+    "FreeIPA",
+    "LDAP"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Источник данных",
+        "type": "datasource",
+        "query": "prometheus",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": "victoialogs",
+          "value": "victoialogs"
+        },
+        "regex": ""
+      },
+      {
+        "name": "instance",
+        "label": "Экземпляр экспортёра",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": "label_values(freeipa_exporter_info, instance)",
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "username",
+        "label": "Учётная запись",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": "label_values(freeipa_account_check_success{instance=~\"$instance\"}, username)",
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 101,
+      "type": "row",
+      "title": "Мониторинг учётных записей",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 201,
+      "type": "stat",
+      "title": "Всего УЗ",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(((((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 24) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) != 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 23) and on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 22) and on (instance, username) (max by (instance, username) (freeipa_account_locked{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 21) and on (instance, username) (max by (instance, username) (freeipa_account_password_expired{instance=~\"$instance\",username=~\"$username\"}) == 1 or max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 20) and on (instance, username) (max by (instance, username) (freeipa_account_expired{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 13) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 12) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 11) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 10) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 1) and on (instance, username) (max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 14)) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))))) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 202,
+      "type": "stat",
+      "title": "В норме",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(((((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 24) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) != 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 23) and on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 22) and on (instance, username) (max by (instance, username) (freeipa_account_locked{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 21) and on (instance, username) (max by (instance, username) (freeipa_account_password_expired{instance=~\"$instance\",username=~\"$username\"}) == 1 or max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 20) and on (instance, username) (max by (instance, username) (freeipa_account_expired{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 13) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 12) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 11) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 10) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 1) and on (instance, username) (max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 14)) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})))) == 0) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 203,
+      "type": "stat",
+      "title": "Требуют внимания",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count((((((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 24) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) != 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 23) and on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 22) and on (instance, username) (max by (instance, username) (freeipa_account_locked{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 21) and on (instance, username) (max by (instance, username) (freeipa_account_password_expired{instance=~\"$instance\",username=~\"$username\"}) == 1 or max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 20) and on (instance, username) (max by (instance, username) (freeipa_account_expired{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 13) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 12) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 11) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 10) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 1) and on (instance, username) (max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 14)) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})))) > 0) and (((((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 24) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) != 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 23) and on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 22) and on (instance, username) (max by (instance, username) (freeipa_account_locked{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 21) and on (instance, username) (max by (instance, username) (freeipa_account_password_expired{instance=~\"$instance\",username=~\"$username\"}) == 1 or max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 20) and on (instance, username) (max by (instance, username) (freeipa_account_expired{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 13) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 12) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 11) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 10) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 1) and on (instance, username) (max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 14)) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})))) < 20)) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 204,
+      "type": "stat",
+      "title": "Проблемные",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(((((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 24) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) != 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 23) and on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 22) and on (instance, username) (max by (instance, username) (freeipa_account_locked{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 21) and on (instance, username) (max by (instance, username) (freeipa_account_password_expired{instance=~\"$instance\",username=~\"$username\"}) == 1 or max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 20) and on (instance, username) (max by (instance, username) (freeipa_account_expired{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 13) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 12) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 11) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 10) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 1) and on (instance, username) (max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 14)) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})))) >= 20) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 102,
+      "title": "Учётные записи",
+      "type": "table",
+      "description": "Статус учитывает проверку LDAP, наличие УЗ, административную блокировку и сроки. Причина неизвестного статуса отображается в ячейке. Временная Kerberos-блокировка не проверяется; отсутствие срока самой УЗ не означает бессрочность.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 11
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_join((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})), \"join_key\", \" / \", \"instance\", \"username\")",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        },
+        {
+          "refId": "B",
+          "expr": "max by (join_key, email) (label_join((max by (instance, username, email) (freeipa_account_info{instance=~\"$instance\",username=~\"$username\"})), \"join_key\", \" / \", \"instance\", \"username\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        },
+        {
+          "refId": "F",
+          "expr": "max by (join_key) (label_join(((max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"})) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})) + (-999999999999))), \"join_key\", \" / \", \"instance\", \"username\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        },
+        {
+          "refId": "G",
+          "expr": "max by (join_key) (label_join(((max by (instance, username) (freeipa_account_password_expiry_timestamp_seconds{instance=~\"$instance\",username=~\"$username\"}) * 1000) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})) + (-999999999999))), \"join_key\", \" / \", \"instance\", \"username\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        },
+        {
+          "refId": "H",
+          "expr": "max by (join_key) (label_join(((max by (instance, username) (freeipa_account_password_last_change_timestamp_seconds{instance=~\"$instance\",username=~\"$username\"}) * 1000) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})) + (-999999999999))), \"join_key\", \" / \", \"instance\", \"username\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        },
+        {
+          "refId": "S",
+          "expr": "max by (join_key) (label_join(((((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 24) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) != 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 23) and on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 22) and on (instance, username) (max by (instance, username) (freeipa_account_locked{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 21) and on (instance, username) (max by (instance, username) (freeipa_account_password_expired{instance=~\"$instance\",username=~\"$username\"}) == 1 or max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 0)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 20) and on (instance, username) (max by (instance, username) (freeipa_account_expired{instance=~\"$instance\",username=~\"$username\"}) == 1)) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 13) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_exists{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 12) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)) and on (instance, username) (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 11) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) (max by (instance, username) (freeipa_account_lock_known{instance=~\"$instance\",username=~\"$username\"}) == 1)))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 10) and on (instance, username) ((max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}) unless on (instance, username) ((max by (instance, username) (freeipa_account_password_expiry_known{instance=~\"$instance\",username=~\"$username\"}) == 1) and on (instance, username) max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}))))) or (((0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"}))) + 1) and on (instance, username) (max by (instance, username) (freeipa_account_password_days_remaining{instance=~\"$instance\",username=~\"$username\"}) <= 14)) or (0 * (max by (instance, username) (freeipa_account_check_success{instance=~\"$instance\",username=~\"$username\"})))), \"join_key\", \" / \", \"instance\", \"username\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "join_key",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(?:username|Value\\ \\#S|Value\\ \\#F|Value\\ \\#G|Value\\ \\#H|email)$"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "username": 0,
+              "Value #S": 1,
+              "Value #F": 2,
+              "Value #G": 3,
+              "Value #H": 4,
+              "email": 5
+            },
+            "renameByName": {
+              "username": "Учётная запись",
+              "Value #S": "Статус / причина",
+              "Value #F": "Осталось, дн.",
+              "Value #G": "Истечение пароля",
+              "Value #H": "Смена пароля",
+              "email": "Почта"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "custom": {
+            "align": "left",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 90
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Осталось, дн."
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "red"
+                    },
+                    {
+                      "value": 1e-09,
+                      "color": "yellow"
+                    },
+                    {
+                      "value": 14.000000001,
+                      "color": "green"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-999999999999": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Истечение пароля"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-999999999999": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Смена пароля"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-999999999999": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Статус / причина"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "В норме",
+                        "color": "green"
+                      },
+                      "1": {
+                        "text": "Пароль скоро истечёт",
+                        "color": "yellow"
+                      },
+                      "10": {
+                        "text": "Нет даты истечения пароля",
+                        "color": "yellow"
+                      },
+                      "11": {
+                        "text": "Неизвестна адм. блокировка",
+                        "color": "yellow"
+                      },
+                      "12": {
+                        "text": "Нет даты пароля и статуса блокировки",
+                        "color": "yellow"
+                      },
+                      "13": {
+                        "text": "Не подтверждено наличие УЗ",
+                        "color": "yellow"
+                      },
+                      "20": {
+                        "text": "Срок УЗ истёк",
+                        "color": "red"
+                      },
+                      "21": {
+                        "text": "Пароль истёк",
+                        "color": "red"
+                      },
+                      "22": {
+                        "text": "УЗ заблокирована",
+                        "color": "red"
+                      },
+                      "23": {
+                        "text": "УЗ не найдена",
+                        "color": "red"
+                      },
+                      "24": {
+                        "text": "Ошибка проверки LDAP",
+                        "color": "red"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Статус / причина",
+            "desc": true
+          },
+          {
+            "displayName": "Осталось, дн.",
+            "desc": false
+          }
+        ],
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 103,
+      "type": "row",
+      "title": "Состояние экспортёра",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 210,
+      "type": "stat",
+      "title": "Подключение LDAP",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 8,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(freeipa_up{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Ошибка",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Успешно",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 211,
+      "type": "stat",
+      "title": "Опрос FreeIPA",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 16,
+        "w": 8,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(freeipa_poll_success{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Ошибка",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Успешно",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 212,
+      "type": "stat",
+      "title": "Чтение списка УЗ",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 16,
+        "w": 8,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(freeipa_accounts_config_success{instance=~\"$instance\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Ошибка",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Успешно",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 104,
+      "title": "Подключение и последний опрос",
+      "type": "table",
+      "description": "Статус последнего LDAP-опроса и учётная запись для биндинга.",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_join((max by (instance) (freeipa_up{instance=~\"$instance\"})), \"join_key\", \" / \", \"instance\")",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        },
+        {
+          "refId": "B",
+          "expr": "max by (join_key, bind_user, bind_dn, ldap_host) (label_join((max by (instance, bind_user, bind_dn, ldap_host) (freeipa_exporter_info{instance=~\"$instance\"})), \"join_key\", \" / \", \"instance\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        },
+        {
+          "refId": "F",
+          "expr": "max by (join_key) (label_join(((max by (instance) (freeipa_accounts_configured{instance=~\"$instance\"})) or (0 * (max by (instance) (freeipa_up{instance=~\"$instance\"})) + (-999999999999))), \"join_key\", \" / \", \"instance\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        },
+        {
+          "refId": "G",
+          "expr": "max by (join_key) (label_join(((max by (instance) (freeipa_last_successful_poll_timestamp_seconds{instance=~\"$instance\"}) * 1000) or (0 * (max by (instance) (freeipa_up{instance=~\"$instance\"})) + (-999999999999))), \"join_key\", \" / \", \"instance\"))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "legendFormat": ""
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "join_key",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(?:bind_user|ldap_host|Value\\ \\#F|Value\\ \\#G)$"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "bind_user": 0,
+              "ldap_host": 1,
+              "Value #F": 2,
+              "Value #G": 3
+            },
+            "renameByName": {
+              "bind_user": "Bind-УЗ",
+              "ldap_host": "LDAP-сервер",
+              "Value #F": "Всего УЗ",
+              "Value #G": "Последний опрос"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "custom": {
+            "align": "left",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 90
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Всего УЗ"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-999999999999": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Последний опрос"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Не было",
+                        "color": "red"
+                      },
+                      "-999999999999": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "Нет данных",
+                        "color": "yellow"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [],
+        "footer": {
+          "show": false
+        }
+      }
+    }
+  ]
+}

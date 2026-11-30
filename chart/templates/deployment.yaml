@@ -1,0 +1,120 @@
+{{- if and .Values.ldap.caCertificate .Values.ldap.caConfigMap }}
+{{- fail "Specify only one of ldap.caCertificate or ldap.caConfigMap" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "freeipa.name" . }}
+  labels:
+    {{- include "freeipa.selector" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "freeipa.selector" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum | quote }}
+        {{- if .Values.ldap.caCertificate }}
+        checksum/ca: {{ .Values.ldap.caCertificate | sha256sum | quote }}
+        {{- end }}
+      labels:
+        {{- include "freeipa.selector" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: exporter
+          image: {{ printf "%s:%s" .Values.image.repository .Values.image.tag | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: metrics
+              containerPort: 8080
+          env:
+            - name: LDAP_HOST
+              value: {{ .Values.ldap.host | quote }}
+            - name: LDAP_PORT
+              value: {{ .Values.ldap.port | quote }}
+            - name: LDAP_BASE_DN
+              value: {{ .Values.ldap.baseDN | quote }}
+            - name: LDAP_TLS_MODE
+              value: {{ .Values.ldap.tlsMode | quote }}
+            - name: LDAP_TLS_SERVER_NAME
+              value: {{ .Values.ldap.tlsServerName | quote }}
+            - name: LDAP_POLL_INTERVAL
+              value: {{ .Values.ldap.pollInterval | quote }}
+            - name: LDAP_TIMEOUT
+              value: {{ .Values.ldap.timeout | quote }}
+            - name: LDAP_BATCH_SIZE
+              value: {{ .Values.ldap.batchSize | quote }}
+            - name: LDAP_ASSUME_UNLOCKED_IF_MISSING
+              value: {{ .Values.ldap.assumeUnlockedIfMissing | quote }}
+            - name: LDAP_USERS_FILE
+              value: /config/accounts.txt
+            - name: LDAP_BIND_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.ldap.existingSecret | default (printf "%s-ldap-credentials" .Release.Name) | quote }}
+                  key: LDAP_BIND_USER
+            - name: LDAP_BIND_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.ldap.existingSecret | default (printf "%s-ldap-credentials" .Release.Name) | quote }}
+                  key: LDAP_BIND_PASSWORD
+            {{- if or .Values.ldap.caCertificate .Values.ldap.caConfigMap }}
+            - name: LDAP_CA_FILE
+              value: /certs/ca.crt
+            {{- end }}
+          volumeMounts:
+            - name: accounts
+              mountPath: /config
+              readOnly: true
+            {{- if or .Values.ldap.caCertificate .Values.ldap.caConfigMap }}
+            - name: ca
+              mountPath: /certs
+              readOnly: true
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+      volumes:
+        - name: accounts
+          configMap:
+            name: {{ include "freeipa.name" . }}-accounts
+        {{- if or .Values.ldap.caCertificate .Values.ldap.caConfigMap }}
+        - name: ca
+          configMap:
+            name: {{ if .Values.ldap.caCertificate }}{{ printf "%s-ca" (include "freeipa.name" .) | quote }}{{ else }}{{ .Values.ldap.caConfigMap | quote }}{{ end }}
+            items:
+              - key: {{ if .Values.ldap.caCertificate }}ca.crt{{ else }}{{ .Values.ldap.caKey | quote }}{{ end }}
+                path: ca.crt
+        {{- end }}

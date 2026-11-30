@@ -1,0 +1,27 @@
+image:
+  repository: westmancoder/freeipa-account-exporter
+  tag: "v1.0.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+accounts: |
+  test_user
+
+ldap:
+  host: ldap.domain.corp
+  port: '636'
+  baseDN: dc=domian,dc=corp
+  tlsMode: ldaps
+  tlsServerName: ''
+  pollInterval: 3600s
+  timeout: 10s
+  batchSize: 100
+  assumeUnlockedIfMissing: true
+  bindUser: ""
+  bindPassword: ""
+  existingSecret: ""
+  # Укажите PEM-цепочку здесь или имя существующего ConfigMap ниже (не оба).
+  caCertificate: ""
+  caConfigMap: ''
+  caKey: ca.crt

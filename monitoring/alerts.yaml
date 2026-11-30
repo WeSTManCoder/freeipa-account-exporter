@@ -1,0 +1,143 @@
+groups:
+  - name: freeipa-account-exporter
+    interval: 30s
+    rules:
+
+      # Готовность данных для мониторинга
+      - record: freeipa_monitoring_ready
+        expr: |
+          (freeipa_up == 1) and (freeipa_poll_success == 1) and (freeipa_accounts_config_success == 1)
+          and (time() - freeipa_last_successful_poll_timestamp_seconds <= 300)
+          and (up{service="freeipa-account-exporter"} == 1)
+
+      # ==========================================
+      # СОСТОЯНИЕ ЭКСПОРТЁРА
+      # ==========================================
+
+      - alert: FreeIPAExporterUnavailable
+        expr: up{service="freeipa-account-exporter"} == 0
+        for: 2m
+        labels:
+          severity: high
+          component: freeipa
+        annotations:
+          summary: 'FreeIPA Account Exporter недоступен'
+          description: 'Не удалось получить метрики экспортёра.'
+
+      - alert: FreeIPALDAPUnavailable
+        expr: (freeipa_up == 0) and (up{service="freeipa-account-exporter"} == 1)
+        for: 2m
+        labels:
+          severity: medium
+          component: freeipa
+        annotations:
+          summary: 'FreeIPA LDAP недоступен'
+          description: 'Ошибка подключения к LDAP или авторизации.'
+
+      - alert: FreeIPAAccountsConfigFailed
+        expr: freeipa_accounts_config_success == 0
+        for: 2m
+        labels:
+          severity: medium
+          component: freeipa
+        annotations:
+          summary: 'Ошибка конфигурации FreeIPA Exporter'
+          description: 'Не удалось прочитать список контролируемых УЗ.'
+
+      - alert: FreeIPAPollFailed
+        expr: (freeipa_poll_success == 0) and (freeipa_up == 1) and (freeipa_accounts_config_success == 1)
+        for: 2m
+        labels:
+          severity: medium
+          component: freeipa
+        annotations:
+          summary: 'Ошибка сбора данных FreeIPA'
+          description: 'Не удалось получить данные всех учётных записей.'
+
+      - alert: FreeIPADataStale
+        expr: |
+          (time() - freeipa_last_successful_poll_timestamp_seconds > 300)
+          and (freeipa_up == 1) and (freeipa_poll_success == 1) and (freeipa_accounts_config_success == 1)
+        for: 1m
+        labels:
+          severity: medium
+          component: freeipa
+        annotations:
+          summary: 'Данные FreeIPA устарели'
+          description: 'Данные не обновлялись более 5 минут.'
+
+      - alert: FreeIPANoAccountsConfigured
+        expr: (freeipa_accounts_configured == 0) and (freeipa_accounts_config_success == 1)
+        for: 2m
+        labels:
+          severity: low
+          component: freeipa
+        annotations:
+          summary: 'Отсутствуют контролируемые УЗ'
+          description: 'Список учётных записей пуст.'
+
+      # ==========================================
+      # СОСТОЯНИЕ УЧЁТНЫХ ЗАПИСЕЙ
+      # ==========================================
+
+      - alert: FreeIPAPasswordExpiringMedium
+        expr: |
+          (freeipa_account_password_days_remaining <= 30) and (freeipa_account_password_days_remaining > 1)
+          and (freeipa_account_check_success == 1) and (freeipa_account_password_expiry_known == 1)
+          and ignoring(username) (freeipa_monitoring_ready == 1)
+        for: 2m
+        labels:
+          severity: low
+          component: freeipa
+        annotations:
+          summary: 'Истекает пароль УЗ {{ $labels.username }}'
+          description: 'До истечения пароля осталось {{ printf "%.1f" $value }} дней.'
+
+      - alert: FreeIPAPasswordExpiringHigh
+        expr: |
+          (freeipa_account_password_days_remaining <= 1) and (freeipa_account_password_days_remaining > 0)
+          and (freeipa_account_check_success == 1) and (freeipa_account_password_expiry_known == 1)
+          and ignoring(username) (freeipa_monitoring_ready == 1)
+        for: 1m
+        labels:
+          severity: medium
+          component: freeipa
+        annotations:
+          summary: 'Скоро истечёт пароль УЗ {{ $labels.username }}'
+          description: 'До истечения пароля осталось не более 24 часов.'
+
+      - alert: FreeIPAPasswordExpired
+        expr: |
+          (freeipa_account_password_expired == 1) and (freeipa_account_check_success == 1)
+          and (freeipa_account_password_expiry_known == 1) and ignoring(username) (freeipa_monitoring_ready == 1)
+        for: 1m
+        labels:
+          severity: high
+          component: freeipa
+        annotations:
+          summary: 'Истёк пароль УЗ {{ $labels.username }}'
+          description: 'Необходимо сменить пароль учётной записи.'
+
+      - alert: FreeIPAAccountLocked
+        expr: |
+          (freeipa_account_locked == 1) and (freeipa_account_lock_known == 1)
+          and (freeipa_account_check_success == 1) and ignoring(username) (freeipa_monitoring_ready == 1)
+        for: 1m
+        labels:
+          severity: high
+          component: freeipa
+        annotations:
+          summary: 'Заблокирована УЗ {{ $labels.username }}'
+          description: 'Учётная запись административно отключена в FreeIPA.'
+
+      - alert: FreeIPAAccountNotFound
+        expr: |
+          (freeipa_account_exists == 0) and (freeipa_account_check_success == 1)
+          and ignoring(username) (freeipa_monitoring_ready == 1)
+        for: 2m
+        labels:
+          severity: medium
+          component: freeipa
+        annotations:
+          summary: 'Не найдена УЗ {{ $labels.username }}'
+          description: 'Учётная запись отсутствует в области поиска LDAP.'

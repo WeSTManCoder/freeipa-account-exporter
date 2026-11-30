@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "freeipa.name" . }}-accounts
+  labels:
+    {{- include "freeipa.selector" . | nindent 4 }}
+data:
+  accounts.txt: |
+    {{- .Values.accounts | nindent 4 }}

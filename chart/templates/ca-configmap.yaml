@@ -1,0 +1,11 @@
+{{- if .Values.ldap.caCertificate }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "freeipa.name" . }}-ca
+  labels:
+    {{- include "freeipa.selector" . | nindent 4 }}
+data:
+  ca.crt: |
+    {{- .Values.ldap.caCertificate | nindent 4 }}
+{{- end }}
