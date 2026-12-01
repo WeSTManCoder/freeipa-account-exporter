@@ -1,4 +1,4 @@
-# FreeIPA Account Exporter 1.0.1
+# FreeIPA Account Exporter 1.0.0
 
 Go-экспортёр для Prometheus, Helm chart и русскоязычный Grafana dashboard. Только LDAP Bind и Search; административные права не нужны для атрибутов, доступных вашей системной УЗ. Пароль не выводится в метрики.
 
